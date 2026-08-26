@@ -423,13 +423,13 @@ async function refreshApiBanner() {
   try {
     const r = await window.snapsense.getModelMode();
     const mode = r?.mode || 'groq';
-    if (mode !== 'openai') {
-      bannerEl.classList.remove('visible');
-      return;
-    }
     const s = await window.snapsense.getApiKeyStatus();
     if (s.isDummy || !s.configured) {
-      bannerEl.textContent = 'OpenAI API key is missing or invalid.';
+      if (mode === 'openai') {
+        bannerEl.textContent = 'OpenAI API key is missing or invalid.';
+      } else {
+        bannerEl.textContent = 'Groq API key is missing or invalid. Check your .env configuration.';
+      }
       bannerEl.classList.add('visible');
     } else {
       bannerEl.classList.remove('visible');
@@ -676,6 +676,8 @@ function onOpen(payload) {
   chatEl.innerHTML = '';
   clearFollowUpAttachment();
   syncChatJumpButton();
+  syncModelSelectFromMain();
+  refreshApiBanner();
   messages = [];
   const intro =
     'Describe this screenshot and help me with anything visible in it. If you see text, summarize key points.';
@@ -712,8 +714,6 @@ function onOpen(payload) {
       setTyping(false);
       msgEl.focus();
     });
-  syncModelSelectFromMain();
-  refreshApiBanner();
 }
 
 sendBtn.addEventListener('click', () => sendUserMessage());

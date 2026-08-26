@@ -37,11 +37,47 @@ function getBakedGroqKey() {
   }
 }
 
+function getEnvFileGroqKey() {
+  try {
+    const envPath = path.join(__dirname, '..', '.env');
+    if (!fs.existsSync(envPath)) return '';
+    const raw = fs.readFileSync(envPath, 'utf8');
+    const validKeys = ['GROQ_KEY', 'GROQ_API_KEY', 'GROG_API', 'GROG_KEY', 'GROG_API_KEY', 'GROQ_API'];
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const idx = trimmed.indexOf('=');
+      if (idx <= 0) continue;
+      const k = trimmed.slice(0, idx).trim();
+      if (!validKeys.includes(k.toUpperCase()) && !validKeys.includes(k)) continue;
+      let v = trimmed.slice(idx + 1).trim();
+      if (
+        (v.startsWith('"') && v.endsWith('"')) ||
+        (v.startsWith("'") && v.endsWith("'"))
+      ) {
+        v = v.slice(1, -1);
+      }
+      if (v) return v;
+    }
+  } catch {
+    /* ignore */
+  }
+  return '';
+}
+
 function getGroqKey() {
-  const env = (process.env.GROQ_KEY || '').trim();
+  const env = (
+    process.env.GROQ_KEY ||
+    process.env.GROQ_API_KEY ||
+    process.env.GROG_API ||
+    process.env.GROG_KEY ||
+    ''
+  ).trim();
   if (env) return env;
   const baked = getBakedGroqKey();
   if (baked) return baked;
+  const envKey = getEnvFileGroqKey();
+  if (envKey) return envKey;
   return DUMMY_GROQ_KEY;
 }
 
@@ -169,7 +205,9 @@ function getAiKeyStatus() {
       provider: 'openai'
     };
   }
-  return { configured: true, isDummy: false, provider: 'groq' };
+  const key = getGroqKey();
+  const isDummy = !key || key === DUMMY_GROQ_KEY || key.length < 10;
+  return { configured: Boolean(key && !isDummy), isDummy, provider: 'groq' };
 }
 
 async function requestGroq(messages, maxTokens = 4096, logger = null) {

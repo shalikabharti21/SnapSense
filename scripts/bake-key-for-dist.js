@@ -12,8 +12,16 @@ const root = path.join(__dirname, '..');
 const envPath = path.join(root, '.env');
 const outPath = path.join(root, 'src', 'baked-groq-key.js');
 
+const validKeys = ['GROQ_KEY', 'GROQ_API_KEY', 'GROG_API', 'GROG_KEY', 'GROG_API_KEY', 'GROQ_API'];
+
 // 1. Try environment variable first (CI/GitHub Actions injects this)
-let key = (process.env.GROQ_KEY || '').trim();
+let key = (
+  process.env.GROQ_KEY ||
+  process.env.GROQ_API_KEY ||
+  process.env.GROG_API ||
+  process.env.GROG_KEY ||
+  ''
+).trim();
 
 // 2. Fall back to .env file (local dev builds)
 if (!key && fs.existsSync(envPath)) {
@@ -24,7 +32,7 @@ if (!key && fs.existsSync(envPath)) {
     const idx = trimmed.indexOf('=');
     if (idx <= 0) continue;
     const k = trimmed.slice(0, idx).trim();
-    if (k !== 'GROQ_KEY') continue;
+    if (!validKeys.includes(k.toUpperCase()) && !validKeys.includes(k)) continue;
     let v = trimmed.slice(idx + 1).trim();
     if (
       (v.startsWith('"') && v.endsWith('"')) ||
@@ -32,8 +40,10 @@ if (!key && fs.existsSync(envPath)) {
     ) {
       v = v.slice(1, -1);
     }
-    key = v;
-    break;
+    if (v) {
+      key = v;
+      break;
+    }
   }
 }
 

@@ -59,10 +59,10 @@ Release installers can **embed** a Groq key so users do not need their own key. 
 
 ### Local builds (your machine)
 
-The bake script looks for the key in this order:
+The bake script and runtime `.env` loader look for the key in this order:
 
 1. **`GROQ_KEY` environment variable** (highest priority)
-2. **`GROQ_KEY=` in `.env`** in the project root
+2. **Key entry in `.env`** in the project root (supports `GROQ_KEY`, `GROQ_API_KEY`, or `Grog_API`)
 
 If neither is set or the key is too short, the bake step exits with an error.
 
