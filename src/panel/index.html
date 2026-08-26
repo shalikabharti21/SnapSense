@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https: wss:; frame-src https:; worker-src 'self' blob:; font-src 'self' file: data:; media-src 'self' blob: data:;"
+    />
+    <title>SnapSense</title>
+    <link rel="stylesheet" href="../shared/app-chrome.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap" id="app-wrap" data-mode="ai">
+      <header class="titlebar">
+        <h1 class="titlebar-brand">
+          <img
+            class="img-ico titlebar-mark"
+            src="../../assets/icons/app-mark.svg"
+            width="18"
+            height="18"
+            alt=""
+          />
+          <span>SnapSense · <span id="mode-label">AI</span></span>
+        </h1>
+        <div class="titlebar-actions">
+          <label class="model-select-wrap">
+            <img
+              class="img-ico model-ico"
+              src="../../assets/icons/model-sliders.svg"
+              width="14"
+              height="14"
+              alt=""
+            />
+            <span class="model-select-label">Model</span>
+            <select id="ai-model-mode" aria-label="AI model">
+              <option value="groq">Groq</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            id="stealth-toggle"
+            class="icon-btn ghost stealth-btn"
+            aria-label="Enable stealth mode"
+            aria-pressed="false"
+            title="Stealth mode — hide from screen sharing &amp; taskbar"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path
+                d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2zm0 2.18l7 3.89V12c0 4.34-3.08 8.41-7 9.93C8.08 20.41 5 16.34 5 12V8.07l7-3.89z"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
+          <button type="button" id="btn-close" class="icon-btn ghost" aria-label="Close">
+            <img class="img-ico" src="../../assets/icons/close.svg" width="18" height="18" alt="" />
+          </button>
+        </div>
+      </header>
+      <div id="openai-key-bar" class="openai-key-bar" hidden>
+        <div class="openai-key-row">
+          <label class="openai-key-label" for="openai-api-key">OpenAI API key</label>
+          <input
+            type="password"
+            id="openai-api-key"
+            class="openai-key-input"
+            placeholder="sk-…"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <input
+            type="text"
+            id="openai-model-id"
+            class="openai-model-input"
+            placeholder="Model (e.g. gpt-4o-mini)"
+            spellcheck="false"
+            autocomplete="off"
+            title="Vision-capable models work with screenshots"
+          />
+          <button type="button" id="openai-key-save" class="openai-key-save">Save</button>
+        </div>
+        <span class="openai-key-hint">Stored encrypted with the OS (DPAPI on Windows). Use a vision-capable model for screenshots.</span>
+      </div>
+      <div id="banner" class="banner"></div>
+      <div class="panel-body" id="section-ai">
+        <div class="chat-area">
+          <div class="chat-scroll" id="chat"></div>
+          <button
+            type="button"
+            id="chat-jump-bottom"
+            class="chat-jump-bottom"
+            hidden
+            aria-label="Scroll to latest messages"
+            title="Latest messages"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M7 10l5 5 5-5H7z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+        <div class="typing" id="typing" hidden>
+          <span class="typing-dot" aria-hidden="true"></span>
+          Thinking…
+        </div>
+        <div class="follow-up-compose">
+          <div id="follow-up-preview" class="follow-up-preview" hidden>
+            <div class="follow-up-preview-box">
+              <img id="follow-up-thumb" class="follow-up-thumb" alt="" />
+              <button
+                type="button"
+                id="follow-up-remove"
+                class="follow-up-remove"
+                aria-label="Remove screenshot"
+                title="Remove"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div class="input-row">
+            <button
+              type="button"
+              id="follow-up-attach"
+              class="icon-btn follow-up-attach-btn"
+              aria-label="Capture follow-up region"
+              title="Capture region (same as Win+Alt+S)"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path
+                  d="M3 5V3h6v2H5v4H3V5zm0 14v2h6v-2H5v-4H3v4zM21 5V3h-6v2h4v4h2V5zm0 14v2h-6v-2h4v-4h2v4zM7 7h10v10H7V7zm2 2v6h6V9H9z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+            <div class="input-with-voice">
+              <input
+                type="text"
+                id="msg"
+                class="msg-input"
+                placeholder="Optional follow-up text…"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="voice-toggle"
+                class="voice-btn voice-btn-inline"
+                disabled
+                aria-label="Voice input coming soon"
+                aria-disabled="true"
+                title="Coming soon"
+              >
+                <span class="voice-mic" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      fill="currentColor"
+                      d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 1 1-10 0H5a7 7 0 0 0 6 6.92V20H9v2h6v-2h-2v-2.08A7 7 0 0 0 19 11h-2z"
+                    />
+                  </svg>
+                </span>
+              </button>
+            </div>
+            <button type="button" id="send" class="icon-btn send-ico" aria-label="Send message">
+              <img class="img-ico" src="../../assets/icons/send.svg" width="18" height="18" alt="" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body" id="section-text" hidden>
+        <div class="text-chat-scroll" id="text-chat">
+          <div class="bubble user text-mode-user">
+            <div class="bubble-body user-capture-img-only">
+              <img id="shot-text" class="text-chat-thumb" alt="" />
+            </div>
+          </div>
+          <p class="text-chat-meta" id="text-status"></p>
+          <div id="text-loading" class="text-loading-host" hidden></div>
+          <div id="text-error" class="bubble assistant error text-extract-err" hidden></div>
+          <div id="text-result" class="text-result-wrap" hidden>
+            <div class="bubble assistant">
+              <div class="bubble-body text-extract-body">
+                <div
+                  id="text-output"
+                  class="text-output-inline"
+                  role="region"
+                  aria-label="Extracted text"
+                ></div>
+              </div>
+            </div>
+            <div class="text-actions text-actions-chat">
+              <button type="button" id="text-copy" class="btn-with-ico">
+                <img class="img-ico btn-ico" src="../../assets/icons/copy.svg" width="16" height="16" alt="" />
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body" id="section-lens" hidden>
+        <div class="lens-stack">
+          <webview
+            id="lens-view"
+            allowpopups
+            partition="persist:snapsense-lens"
+            useragent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          ></webview>
+          <div id="lens-loading" class="lens-loading">
+            <div class="lens-loading-inner lens-shimmer-stage lens-shimmer-mixed">
+              <p class="lens-loading-label">Loading Lens…</p>
+              <div class="lens-sk-grid">
+                <div class="shimmer-media lens-tile" aria-hidden="true"></div>
+                <div class="shimmer-media lens-tile" aria-hidden="true"></div>
+                <div class="lens-sk-textcol">
+                  <div class="shimmer-line shimmer-title w-95"></div>
+                  <div class="shimmer-line w-75 d2"></div>
+                  <div class="shimmer-line w-55 d3"></div>
+                </div>
+              </div>
+              <div class="shimmer-media lens-hero" aria-hidden="true"></div>
+              <div class="lens-sk-mid">
+                <div class="shimmer-circle md" aria-hidden="true"></div>
+                <div class="lens-sk-lines">
+                  <div class="shimmer-line w-100"></div>
+                  <div class="shimmer-line w-88 d2"></div>
+                  <div class="shimmer-line w-70 d4"></div>
+                </div>
+              </div>
+              <div class="shimmer-line w-92 d1"></div>
+              <div class="shimmer-line w-80 d3"></div>
+              <div class="shimmer-line w-65 d5"></div>
+            </div>
+          </div>
+          <div id="lens-error" class="lens-error" hidden></div>
+          <button
+            type="button"
+            id="lens-open-browser"
+            class="lens-float-external icon-btn ghost"
+            title="Open Google Lens in your browser — screenshot is copied; paste with Ctrl+V or ⌘V"
+            aria-label="Open Google Lens in browser; paste capture with keyboard shortcut"
+          >
+            <img
+              class="img-ico"
+              src="../../assets/icons/external-link.svg"
+              width="18"
+              height="18"
+              alt=""
+            />
+          </button>
+        </div>
+      </div>
+    </div>
+    <script src="../../node_modules/marked/lib/marked.umd.js"></script>
+    <script src="../../node_modules/dompurify/dist/purify.min.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>
