@@ -1,149 +1,140 @@
 <p align="center">
-  <a href="https://github.com/hellofaizan/SnapSense/releases/latest">
-    <img src="assets/icon.png" alt="SnapSense" width="160" height="160" />
+  <a href="https://github.com/shalikabharti21/SnapSense/releases/latest">
+    <img src="assets/icon.png" alt="SnapSense" width="140" height="140" />
   </a>
 </p>
 
 <h1 align="center">SnapSense</h1>
 
 <p align="center">
-  Tray screenshot tool with AI chat, text extraction, and Google Lens — built with Electron.
+  <strong>Tray screenshot tool with instant Groq AI analysis, text OCR extraction, and Google Lens integration — built with Electron.</strong>
 </p>
 
 <p align="center">
-  <a href="https://snapsense-tawny.vercel.app/">Website</a>
+  <a href="https://github.com/shalikabharti21/SnapSense/releases/latest">
+    <img src="https://img.shields.io/github/v/release/shalikabharti21/SnapSense?color=blue&style=flat-square" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/shalikabharti21/SnapSense/blob/main/package.json">
+    <img src="https://img.shields.io/badge/Electron-33.2.0-47848F?style=flat-square&logo=electron" alt="Electron Version" />
+  </a>
+  <a href="https://groq.com">
+    <img src="https://img.shields.io/badge/AI-Groq%20Vision-f55036?style=flat-square" alt="Groq AI Powered" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/shalikabharti21/SnapSense/releases/latest">Download latest release</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/hellofaizan/SnapSense/releases/latest">Download latest release</a>
+  <a href="#quick-start-development">Quick Start</a>
+  &nbsp;·&nbsp;
+  <a href="#building-installers">Build Installer</a>
 </p>
 
 ---
 
-## Features
+## ⚡ Features
 
-- **Capture** — Global shortcut freezes the desktop and lets you drag a region to analyze.
-- **AI** — Send the capture to **Groq** for chat-style answers and follow-up questions.
-- **Text** — OCR-style extraction from the screenshot.
-- **Lens** — Open or route captures toward Google Lens workflows.
-
-## Requirements
-
-- **Windows** (x64) for running release builds.
-- **Node.js** 18+ for development and builds.
-- A **Groq API key** ([Groq Console](https://console.groq.com/)) for live AI (not needed for **Test** mode).
+- 📸 **Global Desktop Snipping** — Press `Win + Alt + S` anytime to freeze your desktop and snip any on-screen region.
+- 🧠 **Groq AI Vision & Chat** — Analyze snippets with Groq's high-speed AI for explanations, bug fixes, translation, or custom prompts.
+- 📝 **OCR Text Extraction** — Instantly extract raw text from screenshots directly to your clipboard.
+- 🔍 **Google Lens Integration** — Seamless visual search routing for quick identification.
+- 💻 **System Tray Workflow** — Runs quietly in the background on Windows with minimal system footprint.
 
 ---
 
-## Quick start (development)
+## 📋 Requirements
 
-```bash
-npm install
+- **Windows 10 / 11** (x64) for running executable builds.
+- **Node.js 18+** for local development and build scripts.
+- A **Groq API key** ([Groq Console](https://console.groq.com/)) for live AI responses (not required in **Test** mode).
+
+---
+
+## 🚀 Quick Start (Development)
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/shalikabharti21/SnapSense.git
+   cd SnapSense
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Configure Environment:**
+   Create a `.env` file in the root directory:
+   ```env
+   GROQ_KEY=your_groq_api_key_here
+   ```
+
+4. **Run the App in Dev Mode:**
+   ```bash
+   npm run dev
+   ```
+
+The app will start in the Windows system tray. Press **`Win + Alt + S`** or click the tray icon to capture a region!
+
+---
+
+## 🔑 Groq Key Configuration: Local vs Package Builds
+
+Release installers can **embed** a Groq key so end users don't need to configure API keys. This is handled by `scripts/bake-key-for-dist.js` prior to any packaging.
+
+### Local Development & Testing
+
+Key lookup sequence:
+1. `GROQ_KEY` environment variable.
+2. `.env` file in root (`GROQ_KEY`, `GROQ_API_KEY`, or `Grog_API`).
+
+Command-line local build without `.env`:
+```powershell
+$env:GROQ_KEY="gsk_your_key_here"; npm run dist:win:local
 ```
 
-Create a `.env` file in the **project root** (same folder as `package.json`):
+> ⚠️ *.env is included in `.gitignore` — do not push API keys to GitHub.*
 
-```env
-GROQ_KEY=your_groq_api_key_here
-```
+### GitHub Actions CI/CD Releases
 
-```bash
-npm run dev
-```
+Automated builds trigger on **tag pushes** via `.github/workflows/release.yml`.
 
-The app runs in the system tray. Use the shortcut (**Win + Alt + S**) or the tray menu → **Capture region**.
-
----
-
-## Groq key: local vs packaged builds
-
-Release installers can **embed** a Groq key so users do not need their own key. That happens in `scripts/bake-key-for-dist.js`, which runs **before** every `dist:*` / `pack` command.
-
-### Local builds (your machine)
-
-The bake script and runtime `.env` loader look for the key in this order:
-
-1. **`GROQ_KEY` environment variable** (highest priority)
-2. **Key entry in `.env`** in the project root (supports `GROQ_KEY`, `GROQ_API_KEY`, or `Grog_API`)
-
-If neither is set or the key is too short, the bake step exits with an error.
-
-Example using only the shell (no `.env`):
-
-```bash
-# Windows PowerShell
-$env:GROQ_KEY="gsk_..."; npm run dist:win:local
-```
-
-`.env` is gitignored — do not commit it.
-
-### GitHub Actions (CI releases)
-
-The workflow **`.github/workflows/release.yml`** runs on **tag pushes** and passes the key into the build environment as:
-
-```yaml
-GROQ_KEY: ${{ secrets.GROQ_KEY }}
-```
-
-**You must create the secret in the GitHub UI** (the workflow cannot read your local `.env`):
-
-1. Open the repository on GitHub.
-2. **Settings** → **Secrets and variables** → **Actions**.
-3. **New repository secret**.
-4. **Name:** `GROQ_KEY` (exact spelling).
-5. **Value:** your Groq API key.
-6. Save.
-
-Then push a version tag (e.g. `v0.1.3`) or **re-run failed jobs** after adding the secret. If `GROQ_KEY` is missing, the log will show:
-
-`[bake-key-for-dist] GROQ_KEY not found. Set the GROQ_KEY env var (CI) or add it to .env (local).`
-
-`GITHUB_TOKEN` is provided automatically for **electron-builder** to upload installers to the release — you do not add it manually for standard builds.
+To enable CI builds on your repo:
+1. Navigate to your GitHub repository **Settings** → **Secrets and variables** → **Actions**.
+2. Click **New repository secret**.
+3. Set **Name:** `GROQ_KEY` and **Value:** your Groq API key.
+4. Push a tag (e.g. `v0.1.3`):
+   ```bash
+   git tag v0.1.3
+   git push origin v0.1.3
+   ```
 
 ---
 
-## Building installers
+## 📦 Building Installers
 
-All `dist` scripts run `bake-key-for-dist.js` first, then **electron-builder**.
-
-| Command | Output (under `dist/`) |
-|---------|------------------------|
-| `npm run dist:win` | Windows NSIS `SnapSense-Setup-<version>.exe` |
-| `npm run dist` | Windows NSIS installer (via `package.json`) |
-| `npm run pack` | Unpacked app dir for quick testing |
-
-Use **`*:local`** variants (`dist:win:local`, etc.) to build **without** publishing to GitHub (adds `--publish never`).
-
-After a build, `scripts/prune-release-artifacts.js` keeps primary installers (`.exe`) and removes extra side files in `dist/` before upload.
+| Command | Target Output (under `dist/`) |
+|---------|--------------------------------|
+| `npm run dist:win` | Windows NSIS Setup Installer (`SnapSense-Setup-<version>.exe`) |
+| `npm run dist:win:local` | Windows Installer (skips uploading to GitHub releases) |
+| `npm run pack` | Unpacked executable folder for fast local testing |
 
 ---
 
-## Releases (tags & CI)
+## 📁 Project Architecture
 
-- Pushing a **git tag** matching `*` triggers **Build Release** on Windows runners.
-- Each job runs the matching `npm run dist:*`, publishes installers to that tag’s **GitHub Release** (via electron-builder + `GH_TOKEN`), and uploads `dist/**` as workflow artifacts for backup.
-
----
-
-## Frontend (marketing site)
-
-The `frontend/` folder is a separate Vite + React landing page. See `frontend/package.json` for `dev` / `build` scripts.
-
----
-
-## Project layout
-
-| Path | Role |
-|------|------|
-| `src/main.js` | Electron main: tray, shortcuts, capture & panel windows |
-| `src/panel/` | Results UI (AI / text / Lens) |
-| `src/capture/` | Full-screen selection overlay |
-| `scripts/bake-key-for-dist.js` | Embeds `GROQ_KEY` into a generated file for packaged builds (gitignored) |
-| `scripts/prune-release-artifacts.js` | Post-build cleanup of `dist/` for releases |
-| `.github/workflows/release.yml` | Tagged release builds + publish |
-| `assets/` | Icons for the app and docs |
-| `frontend/` | Marketing website |
+| Path | Description |
+|------|-------------|
+| `src/main.js` | Main process: Tray management, global shortcuts, IPC window control |
+| `src/panel/` | Interactive response overlay (AI output, OCR, Lens actions) |
+| `src/capture/` | Full-screen transparent overlay for snippet selection |
+| `scripts/bake-key-for-dist.js` | Injects encrypted/baked Groq key for standalone distribution |
+| `scripts/prune-release-artifacts.js` | Cleans up non-essential build outputs before release tagging |
+| `frontend/` | Marketing landing page built with React + Vite |
 
 ---
 
-## License
+## 📄 License
 
-Copyright © SnapSense. All rights reserved. *(Update this section when you choose a license.)*
+Copyright © SnapSense. All rights reserved.
+
